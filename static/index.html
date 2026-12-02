@@ -3,33 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#070c11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%2317c27b%27/%3E%3Cpath d=%27M18 5 9 18h6l-1 9 9-13h-6z%27 fill=%27%2304150d%27/%3E%3C/svg%3E">
 <meta name="enyaq-token" content="__TOKEN__">
 <title>Enyaq Monitor</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="/static/style.css">
-<style>:root{--car:#e6eee9}:root[data-theme=dark]{--car:#2c4439}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--car:#2c4439}}.car-body{fill:var(--car)}</style>
 </head>
 <body>
 
-<!-- shared car artwork -->
+<!-- shared car artwork (coupé SUV): colours come from the --car-* tokens -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <path id="carBody" d="M28,150 C28,126 44,116 76,110 L122,82 C138,69 162,64 202,64 L302,64 C338,64 362,76 382,100 L424,112 C444,117 454,128 454,150 L454,156 L28,156 Z"/>
+    <path id="carBody" d="M30,152 L28,132 C28,120 36,114 54,110 C86,100 118,78 160,66 C190,58 236,56 262,58 C300,62 332,84 358,102 L418,112 C444,117 456,126 456,142 L456,152 Z"/>
     <clipPath id="carClip"><use href="#carBody"/></clipPath>
-    <linearGradient id="gFill" x1="0" x2="1"><stop offset="0" stop-color="#2fb36d"/><stop offset="1" stop-color="#8cf0b5"/></linearGradient>
+    <linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--car-hi)"/><stop offset="1" style="stop-color:var(--car-lo)"/></linearGradient>
+    <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--car-glass-hi)"/><stop offset=".55" style="stop-color:var(--car-glass)"/><stop offset="1" style="stop-color:var(--car-glass-hi)"/></linearGradient>
+    <linearGradient id="gFill" x1="0" x2="1"><stop offset="0" style="stop-color:var(--state)"/><stop offset="1" style="stop-color:var(--state);stop-opacity:.55"/></linearGradient>
+    <radialGradient id="gRim"><stop offset="0" stop-color="#e9f1f4"/><stop offset="1" stop-color="#6f808a"/></radialGradient>
     <g id="wheelG">
-      <circle r="35" fill="#1c2722"/><circle r="28" fill="#2b3330"/><circle r="17" fill="#d3dcd7"/>
-      <g stroke="#9fb0a7" stroke-width="3" stroke-linecap="round"><path d="M0,-14V14M-14,0H14M-10,-10L10,10M-10,10L10,-10"/></g>
-      <circle r="5" fill="#8a9a92"/>
+      <circle r="40" fill="#05080b"/><circle r="34" fill="#0d1318"/><circle r="22" fill="url(#gRim)"/>
+      <g stroke="#2a363e" stroke-width="3.2" stroke-linecap="round"><path d="M0,-18V18M-18,0H18M-12.5,-12.5L12.5,12.5M-12.5,12.5L12.5,-12.5"/></g>
+      <circle r="6" fill="#33424b"/>
     </g>
     <symbol id="carBase" viewBox="0 0 480 190">
-      <ellipse cx="240" cy="180" rx="210" ry="9" fill="#000" opacity=".13"/>
-      <use href="#carBody" class="car-body"/>
-      <path d="M128,98 L150,78 C160,70 176,68 202,68 L264,68 L264,100 Z" fill="#bfe3f2"/>
-      <path d="M274,68 L304,68 C324,68 340,76 356,98 L274,100 Z" fill="#bfe3f2"/>
-      <path d="M269,68 L269,146" stroke="#00000022" stroke-width="2"/>
-      <path d="M436,118 l14,4 v9 l-18,-2 z" fill="#fff3b8"/>
-      <rect x="28" y="120" width="8" height="11" rx="3" fill="#ff6b6b"/>
+      <ellipse cx="240" cy="181" rx="214" ry="8" fill="#000" opacity=".35"/>
+      <use href="#carBody" fill="url(#gBody)"/>
+      <path d="M44,111 C86,102 122,82 162,69" fill="none" stroke="var(--car-rim)" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+      <path d="M122,101 C146,82 178,69 216,67 L262,67 C294,69 322,83 342,101 Z" fill="url(#gGlass)"/>
+      <path d="M236,67 L231,101" stroke="#000" stroke-opacity=".35" stroke-width="3"/>
+      <path d="M60,141 L424,141" stroke="#000" stroke-opacity=".28" stroke-width="2"/>
+      <path d="M432,117 l22,6 v5 l-25,-3 z" fill="#effcff"/>
+      <path d="M432,117 l22,6 v5 l-25,-3 z" fill="#bff3ff" opacity=".6" style="filter:blur(3px)"/>
+      <path d="M29,124 C29,119 32,116 37,115 L37,124 Z" fill="#ff4d5e"/>
     </symbol>
   </defs>
 </svg>
@@ -60,6 +67,7 @@
   <section class="hero" id="hero">
     <div>
       <div class="hello" id="hello">Bonjour 👋</div>
+      <div class="soc-big" aria-label="Niveau de batterie"><b id="heroSoc">—</b><span>%</span></div>
       <h1 id="mood">Je prends des nouvelles de ta voiture…</h1>
       <div class="chips" id="heroChips"></div>
     </div>
@@ -67,15 +75,15 @@
       <img id="carImg" alt="Ton Enyaq" hidden referrerpolicy="no-referrer">
       <svg id="carSvg" viewBox="0 0 480 190" role="img" aria-label="Illustration de ton Enyaq">
         <use href="#carBase"/>
-        <g clip-path="url(#carClip)" opacity=".92"><rect id="carFill" x="28" y="50" width="0" height="116" fill="url(#gFill)"/></g>
-        <path class="bolt" d="M243,104 l-17,26 h13 l-7,22 l24,-32 h-14 l7,-16 z" fill="#fff" stroke="#ffb020" stroke-width="2" stroke-linejoin="round"/>
+        <g clip-path="url(#carClip)" opacity=".8" style="mix-blend-mode:screen"><rect id="carFill" x="28" y="50" width="0" height="116" fill="url(#gFill)"/></g>
+        <path class="bolt" d="M243,96 l-17,26 h13 l-7,22 l24,-32 h-14 l7,-16 z" fill="#fff" stroke="var(--state)" stroke-width="2" stroke-linejoin="round"/>
         <g transform="translate(110,152)"><g class="wheel"><use href="#wheelG"/></g></g>
         <g transform="translate(372,152)"><g class="wheel"><use href="#wheelG"/></g></g>
       </svg>
       <div class="steam" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="climate-badge" id="climBadge" hidden></div>
       <div class="hero-bar"><i id="heroFill"></i><u id="heroTarget" hidden></u></div>
-      <div class="sparks"></div>
+      <div class="sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>
   </section>
 
@@ -286,8 +294,10 @@
     <div class="btns" style="justify-content:center"><button class="btn" id="logoutBtn">Se déconnecter</button><button class="btn go" id="aClose">Fermer</button></div>
   </div>
 </div>
+<footer class="foot" id="foot">Bonne route ! Les données restent sur ton PC, la batterie aussi (enfin presque) ⚡</footer>
 <div id="toast"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/static/icons.js"></script>
 <script src="/static/labels.js"></script>
 <script src="/static/app.js"></script>
 </body>

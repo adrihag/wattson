@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0 — 2026-12-02
+
+### Refonte visuelle « cockpit nocturne »
+- Thème sombre par défaut (le thème clair reste disponible), cartes en verre dépoli, gros chiffres, typographie plus fine.
+- La couleur d'accent suit l'état de la voiture : repos, charge, préchauffage, clim, batterie faible, hors ligne.
+- Héros : pourcentage géant animé, voiture redessinée (coupé SUV) qui se remplit selon la batterie, particules d'énergie en charge.
+- Jeu d'icônes SVG intégré à la place des emojis de structure (les emojis restent dans les phrases, pour le ton).
+- Anneau de batterie lumineux, carte sombre, interface adaptée au mobile, mouvement qui respecte « réduire les animations ».
+- Un clic sur la voiture la fait sauter, avec un petit message.
+- Favicon.
+
 ## 1.1.0 — 2026-12-02
 
 ### Ajouté

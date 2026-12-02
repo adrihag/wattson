@@ -8,13 +8,15 @@ Un seul fichier à lancer : **`EnyaqMonitor.exe`**. Pas d'installation, pas de P
 
 ## Aperçu
 
-*Captures en mode démo (données simulées).*
+*Captures en mode démo (données simulées). Thème sombre par défaut, thème clair en un clic.*
 
 | | |
 |---|---|
-| ![Charge](docs/screenshots/charge-light.png) | ![Charge, thème sombre](docs/screenshots/charge-dark.png) |
-| ![Climat](docs/screenshots/climat-light.png) | ![Localisation](docs/screenshots/localisation-light.png) |
-| ![Véhicule](docs/screenshots/vehicule-light.png) | ![Historique](docs/screenshots/historique-light.png) |
+| ![Charge](docs/screenshots/charge-dark.png) | ![Climat](docs/screenshots/climat-dark.png) |
+| ![Localisation](docs/screenshots/localisation-dark.png) | ![Véhicule](docs/screenshots/vehicule-dark.png) |
+| ![Charge, thème clair](docs/screenshots/charge-light.png) | ![Historique](docs/screenshots/historique-dark.png) |
+
+L'interface change de couleur selon l'état de la voiture : vert au repos, ambre en charge, orange ou bleu pendant un préchauffage ou une clim, rouge sous 15 %. Un clic sur la voiture… et elle te répond.
 
 ## Marques prises en charge
 

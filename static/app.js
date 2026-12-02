@@ -1,6 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const cssState = () => getComputedStyle(document.body).getPropertyValue('--state').trim();   // set per <body data-state>
 const TOKEN = document.querySelector('meta[name=enyaq-token]').content;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const fmt = (v, d = 0, u = '') => v == null || isNaN(v) ? '—' : v.toFixed(d) + u;
@@ -67,13 +68,17 @@ const d = n => snaps[n]?.data;
 /* ---------- charts ---------- */
 function drawRing(soc, target) {
   const c = $('ring'), g = c.getContext('2d'), W = c.width, r = W / 2 - 14;
-  g.clearRect(0, 0, W, W); g.lineWidth = 16; g.lineCap = 'round';
+  g.clearRect(0, 0, W, W); g.lineWidth = 14; g.lineCap = 'round';
   const a0 = .75 * Math.PI, sweep = 1.5 * Math.PI, pt = v => a0 + sweep * v / 100;
-  g.strokeStyle = css('--line'); g.beginPath(); g.arc(W / 2, W / 2, r, a0, a0 + sweep); g.stroke();
-  if (soc != null) { g.strokeStyle = soc < 15 ? css('--bad') : css('--ac'); g.beginPath(); g.arc(W / 2, W / 2, r, a0, pt(soc)); g.stroke(); }
+  g.strokeStyle = css('--soft-2'); g.beginPath(); g.arc(W / 2, W / 2, r, a0, a0 + sweep); g.stroke();
+  if (soc != null) {
+    const col = soc < 15 ? css('--bad') : cssState() || css('--ac');
+    g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = 18;
+    g.beginPath(); g.arc(W / 2, W / 2, r, a0, pt(soc)); g.stroke(); g.shadowBlur = 0;
+  }
   if (target) {
     const a = pt(target), P = k => [W / 2 + Math.cos(a) * (r + k), W / 2 + Math.sin(a) * (r + k)];
-    g.strokeStyle = css('--pw'); g.lineWidth = 3; g.beginPath(); g.moveTo(...P(-14)); g.lineTo(...P(14)); g.stroke();
+    g.strokeStyle = css('--tx'); g.lineWidth = 3; g.beginPath(); g.moveTo(...P(-14)); g.lineTo(...P(14)); g.stroke();
   }
 }
 function chart(canvas, series, o = {}) {
@@ -418,13 +423,23 @@ function carPhoto() {
   const simple = [...(d('vehicle_renders')?.renders || []), ...(d('info')?.renders || [])].filter(x => rank(x.view_point) >= 0 && ok(x.url));
   return simple.sort((a, b) => rank(a.view_point) - rank(b.view_point))[0]?.url;
 }
+function countTo(el, to) {
+  const from = +el.dataset.v || 0; el.dataset.v = to ?? '';
+  if (to == null) { el.textContent = '—'; return; }
+  if (from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = Math.round(to); return; }
+  const t0 = performance.now();
+  const step = t => { const k = Math.min(1, (t - t0) / 900), e = 1 - (1 - k) ** 3; el.textContent = Math.round(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
 function renderHero(s, ch) {
   $('hero').classList.toggle('charging', ch);
+  countTo($('heroSoc'), s.soc);
   $('hello').textContent = greeting();
   const tgt = s.target, soc = s.soc, ac = d('air_conditioning');
   const climOn = ac && String(ac.state).toUpperCase() !== 'OFF';
   const cmode = !climOn ? '' : String(ac.state).toUpperCase() === 'COOLING' ? 'cooling' : 'heating';
   $('hero').classList.toggle('heating', cmode === 'heating'); $('hero').classList.toggle('cooling', cmode === 'cooling');
+  document.body.dataset.state = st.connected === false ? 'offline' : s.soc != null && s.soc < 15 && !ch ? 'low' : ch ? 'charging' : cmode || 'idle';
   $('climBadge').hidden = !cmode; if (cmode) $('climBadge').textContent = `${cmode === 'heating' ? '🔥' : '❄️'} ${fmt(ac.target_temperature?.temperature_value, 1, ' °C')}`;
   let mood;
   if (ch) mood = s.remaining_min != null && s.remaining_min <= 30 ? `Presque ! Encore ${hm(s.remaining_min)} avant ${tgt ?? 100} % ☕` : `Ton Enyaq fait le plein d'électrons ⚡ ${fmt(s.power, 1)} kW`;
@@ -473,7 +488,7 @@ $('notifyStep').onchange = async e => { const j = await postJson('/api/notify', 
 $('notifyTest').onclick = () => postJson('/api/notify/test', {}, '🔔 Notification envoyée, regarde en bas à droite de ton écran');
 
 /* ---------- Theme & fun ---------- */
-const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+const isDark = () => document.documentElement.dataset.theme !== 'light';   // dark is the default look
 function setTheme(t) {
   document.documentElement.dataset.theme = t; $('themeBtn').textContent = isDark() ? '☀️' : '🌙';
   try { localStorage.setItem('theme', t); } catch { /* private mode: not persisted */ }
@@ -595,3 +610,10 @@ setInterval(() => { if (last) $('age').textContent = `dernière mesure il y a ${
 setInterval(refreshState, 15000);
 addEventListener('resize', drawCharts);
 (async () => { await refreshState(); await loadSnaps(); await loadHistory(); connect(); })();
+
+/* ---------- Little joys ---------- */
+document.body.dataset.state = document.body.dataset.state || 'offline';
+document.querySelector('.hero-car').addEventListener('click', () => {
+  const c = document.querySelector('.hero-car'); c.classList.remove('honk'); void c.offsetWidth; c.classList.add('honk');
+  toast(['Pouet pouet ! 📯 (juste pour rire)', 'Ta voiture te fait coucou 👋', 'Vroum… enfin, zzzzt ⚡ (elle est électrique)'][Math.floor(Math.random() * 3)]);
+});
