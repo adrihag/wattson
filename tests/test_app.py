@@ -100,10 +100,10 @@ def test_read_endpoints(client):
 def idle_client(tmp_path, monkeypatch, vins=("VIN1",), fail=False):
     """App with no credentials (waiting for login); keyring/.env writes and MySkoda auth are stubbed."""
     saved = {}
-    monkeypatch.setattr(config, "save_account", lambda e, p, v="": saved.update(email=e, password=p, vin=v))
+    monkeypatch.setattr(config, "save_account", lambda e, p, v="", b="skoda": saved.update(email=e, password=p, vin=v, brand=b))
     monkeypatch.setattr(config, "clear_account", lambda: saved.clear())
 
-    async def fake_auth(email, password):
+    async def fake_auth(brand, email, password):
         if fail:
             raise PermissionError("bad credentials")
         return list(vins)
@@ -137,7 +137,7 @@ def test_login_success_saves_and_never_returns_password(tmp_path, monkeypatch):
     with c:
         r = login(c)
         assert r.status_code == 200 and r.json() == {"ok": True}
-        assert saved == {"email": "me@example.com", "password": "pw", "vin": ""}
+        assert saved == {"email": "me@example.com", "password": "pw", "vin": "", "brand": "skoda"}
         s = c.get("/api/state").json()
         assert not s["login_required"] and s["account"] == "m***@example.com"
         assert "pw" not in c.get("/api/state").text
@@ -189,7 +189,7 @@ def test_login_wipes_leftover_demo_data(tmp_path, monkeypatch):
     store.log_action("preheat", {}, True, "demo")
     monkeypatch.setattr(config, "save_account", lambda *a, **k: None)
 
-    async def ok(email, password):
+    async def ok(brand, email, password):
         return ["VIN1"]
 
     app = create_app(make_settings(demo=False), store, authenticate=ok)
@@ -204,3 +204,18 @@ class Obj:  # tiny adapter so login() can be reused
 
     def post(self, *a, **k):
         return self._c.post(*a, **k)
+
+
+def test_login_with_another_brand_is_remembered(tmp_path, monkeypatch):
+    c, saved = idle_client(tmp_path, monkeypatch)
+    with c:
+        assert login(c, brand="audi").status_code == 200
+        assert saved["brand"] == "audi" and c.get("/api/state").json()["brand"] == "audi"
+        assert login(c, brand="tesla").status_code == 400
+
+
+def test_action_refused_when_car_lacks_the_capability(client):
+    client.app.state.hub.capabilities = ["charging_start"]
+    r = post(client, "set_care_mode", {"enabled": True})
+    assert r.status_code == 400 and "pas disponible" in r.json()["detail"]
+    assert post(client, "charging_start").status_code == 200

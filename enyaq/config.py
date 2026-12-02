@@ -6,10 +6,13 @@ from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import brands
+
 FROZEN = getattr(sys, "frozen", False)   # running as the packaged .exe
 # ROOT holds the bundled read-only files (static/); HOME holds what belongs to the user (.env, data/).
 ROOT = Path(getattr(sys, "_MEIPASS", "")) if FROZEN else Path(__file__).resolve().parent.parent
-HOME = Path(os.environ.get("APPDATA", Path.home())) / "EnyaqMonitor" if FROZEN else ROOT
+HOME = (Path(os.environ["ENYAQ_HOME"]) if os.environ.get("ENYAQ_HOME")      # tests / side-by-side instances
+        else Path(os.environ.get("APPDATA", Path.home())) / "EnyaqMonitor" if FROZEN else ROOT)
 DATA_DIR = HOME / "data"
 KEYRING_SERVICE = "enyaq-monitor"
 
@@ -56,6 +59,7 @@ class Settings:
     notify: bool = True
     notify_step: int = 10
     tray: bool = True
+    brand: str = "skoda"
 
     @property
     def has_credentials(self) -> bool:
@@ -85,6 +89,7 @@ def load() -> Settings:
         notify=env.get("NOTIFY", "1") != "0",
         notify_step=int(env.get("NOTIFY_STEP", "10")),
         tray=env.get("TRAY", "1") != "0",
+        brand=brands.get(env.get("BRAND")).id,
     )
 
 
@@ -98,12 +103,12 @@ def _update_env(set_: dict[str, str], remove: tuple[str, ...] = ()) -> None:
     f.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def save_account(email: str, password: str, vin: str = "") -> None:
+def save_account(email: str, password: str, vin: str = "", brand: str = "skoda") -> None:
     """Password -> Windows Credential Manager (raises if unavailable: never falls back to plain text)."""
     import keyring
 
     keyring.set_password(KEYRING_SERVICE, email, password)
-    _update_env({"SKODA_EMAIL": email, "SKODA_VIN": vin}, remove=("SKODA_PASSWORD",))
+    _update_env({"SKODA_EMAIL": email, "SKODA_VIN": vin, "BRAND": brand}, remove=("SKODA_PASSWORD",))
 
 
 def clear_account() -> None:
@@ -113,7 +118,7 @@ def clear_account() -> None:
             import keyring
 
             keyring.delete_password(KEYRING_SERVICE, email)
-    _update_env({}, remove=("SKODA_EMAIL", "SKODA_VIN", "SKODA_PASSWORD"))
+    _update_env({}, remove=("SKODA_EMAIL", "SKODA_VIN", "SKODA_PASSWORD", "BRAND"))
 
 
 def mask_email(email: str) -> str:

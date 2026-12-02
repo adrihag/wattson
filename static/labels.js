@@ -3,7 +3,7 @@
 
 const escH = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
-/* ---------- endpoints (names shown in the "Tout MySkoda" tab) ---------- */
+/* ---------- endpoints (names shown in the "en détail" tab) ---------- */
 const ENDPOINTS = {
   charging: ['🔌', 'Charge'], air_conditioning: ['❄️', 'Climatisation'], status: ['🔒', 'État du véhicule'],
   connection_status: ['📶', 'Connexion'], driving_range: ['🛣️', 'Autonomie'], positions: ['📍', 'Position'],
@@ -13,6 +13,7 @@ const ENDPOINTS = {
   auxiliary_heating: ['🔥', 'Chauffage auxiliaire'], charging_profiles: ['📋', 'Profils de charge'],
   trip_statistics: ['🗓️', 'Statistiques de trajets'], single_trips: ['🛤️', 'Trajets détaillés'],
   charging_history: ['🗂️', 'Historique de charge'], driving_score: ['🏁', 'Score de conduite'],
+  carconnectivity: ['🧬', 'Toutes les données du véhicule'],
 };
 
 /* ---------- field labels (leaf keys and section keys) ---------- */

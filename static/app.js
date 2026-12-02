@@ -492,8 +492,32 @@ function party() {
   }
 }
 
+/* ---------- Brand & capabilities ---------- */
+/* The car's backend decides what can be done: buttons/rows are shown only when the action is offered. */
+function applyBrand() {
+  document.querySelectorAll('.appName:not(#loginForm .appName)').forEach(e => e.textContent = st.brand_app || 'MySkoda');
+  const caps = new Set(st.capabilities || []);
+  const known = st.connected || caps.size > 0;   // while offline keep everything visible instead of flickering
+  document.querySelectorAll('[data-act]').forEach(b => { b.hidden = known && !caps.has(b.dataset.act); });
+  document.querySelectorAll('[data-brand]').forEach(e => { e.hidden = (st.brand || 'skoda') !== e.dataset.brand; });   // Škoda-only data
+  document.querySelectorAll('[data-cap]').forEach(e => { e.hidden = known && !e.dataset.cap.split(' ').some(c => caps.has(c)); });
+}
+function fillBrands() {
+  const sel = $('lBrand'); if (!st.brands || sel.options.length) return;
+  sel.innerHTML = st.brands.map(b => `<option value="${esc(b.id)}">${esc(b.label)}${b.tested ? '' : ' (bêta)'}</option>`).join('');
+  sel.value = st.brand || 'skoda';
+  sel.onchange = () => brandHint();
+  brandHint();
+}
+function brandHint() {
+  const b = (st.brands || []).find(x => x.id === $('lBrand').value);
+  document.querySelectorAll('#loginForm .appName').forEach(e => e.textContent = b?.app || 'MySkoda');
+  $('lExp').hidden = !b || b.tested;
+}
+
 /* ---------- Login / account ---------- */
 function showLogin() {
+  fillBrands();
   const loggedIn = !!st.account;
   $('loginForm').hidden = loggedIn; $('accountBox').hidden = !loggedIn;
   $('accEmail').textContent = st.account || '';
@@ -510,7 +534,7 @@ $('loginForm').addEventListener('submit', async e => {
   const btn = $('lGo'); btn.disabled = true; btn.textContent = 'Vérification…'; $('lErr').textContent = '';
   try {
     const r = await fetch('/api/login', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Enyaq-Token': TOKEN},
-      body: JSON.stringify({email: $('lEmail').value, password: $('lPass').value, vin: $('lVinRow').hidden ? '' : $('lVin').value})});
+      body: JSON.stringify({brand: $('lBrand').value, email: $('lEmail').value, password: $('lPass').value, vin: $('lVinRow').hidden ? '' : $('lVin').value})});
     const j = await r.json();
     if (!r.ok) throw new Error(j.detail || j.error || r.status);
     if (j.choose_vin) {
@@ -524,7 +548,7 @@ $('loginForm').addEventListener('submit', async e => {
   finally { btn.disabled = false; btn.textContent = 'Se connecter'; $('lPass').value = ''; }
 });
 $('logoutBtn').onclick = async () => {
-  if (!confirm('Supprimer le mot de passe MySkoda de cet ordinateur ?')) return;
+  if (!confirm(`Supprimer le mot de passe ${st.brand_app || 'MySkoda'} de cet ordinateur ?`)) return;
   const r = await fetch('/api/logout', {method: 'POST', headers: {'X-Enyaq-Token': TOKEN}});
   if (r.ok) { hideLogin(); toast('Déconnecté'); await resync(); } else toast('Échec de la déconnexion', true);
 };
@@ -550,6 +574,7 @@ async function refreshState() {
   st = await get('/api/state');
   $('conn').textContent = st.connected ? 'connecté' : 'déconnecté'; $('dot').classList.toggle('on', st.connected);
   $('model').textContent = st.model ?? '—'; $('demo').hidden = !st.demo;
+  applyBrand();
   last = st.last ?? last; if (tab === 'charge') renderCharge(); if (tab === 'log') renderLog();
   if (st.login_required && $('login').hidden && !loginShown) { loginShown = true; showLogin(); }
 }

@@ -1,4 +1,5 @@
-"""Data sources: RealSource (MySkoda API + MQTT) and DemoSource (simulation, no credentials needed)."""
+"""Data sources: SkodaSource (MySkoda API + MQTT) and DemoSource (simulation, no credentials needed).
+Volkswagen-group brands live in vag.py; make_source() picks the right one."""
 
 import asyncio
 import json
@@ -12,6 +13,7 @@ from typing import Any
 
 import aiohttp
 
+from .actions import SPECS
 from .hub import Hub
 
 log = logging.getLogger("enyaq.source")
@@ -94,7 +96,7 @@ def climate_active(snap: dict | None) -> bool:
     return state not in ("OFF", "NONE", "")
 
 
-class RealSource:
+class SkodaSource:
     def __init__(self, hub: Hub) -> None:
         self.hub = hub
         self.api = None
@@ -139,6 +141,7 @@ class RealSource:
             info = await api.get_info(self.vin)
             hub.vin = self.vin
             hub.model = info.specification.title or info.specification.model
+            hub.capabilities = sorted(SPECS)
             hub.connected = True
             hub.add_event("system", f"Connecté à MySkoda ({hub.model})")
 
@@ -346,6 +349,7 @@ class DemoSource:
         hub = self.hub
         hub.store.set_meta("has_demo_data", "1")  # so a later real login can wipe it
         hub.connected, hub.vin, hub.model = True, "DEMO0000000000000", "Enyaq 85 (démo)"
+        hub.capabilities = sorted(SPECS)
         hub.add_event("system", "Mode démo : données simulées")
         cap = hub.settings.battery_kwh
         while True:
@@ -400,3 +404,17 @@ class DemoSource:
             if n in ("air_conditioning", "charging"):
                 self.hub.set_snapshot(n, body)
         return "ok (simulé)"
+
+
+def make_source(hub: Hub):
+    """The data source for the configured brand (None until an account is saved)."""
+    cfg = hub.settings
+    if cfg.demo:
+        return DemoSource(hub)
+    if not cfg.has_credentials:
+        return None
+    if cfg.brand == "skoda":
+        return SkodaSource(hub)
+    from .vag import VagSource
+
+    return VagSource(hub)

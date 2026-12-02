@@ -14,18 +14,22 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import config
-from .actions import ActionError, Throttle, validate
+from . import brands, config
+from .actions import SPECS, ActionError, Throttle, validate
 from .hub import Hub
-from .sources import DemoSource, RealSource
+from .sources import make_source
 from .store import Store
 
 log = logging.getLogger("enyaq.app")
 STATIC = config.ROOT / "static"
 
 
-async def myskoda_authenticate(email: str, password: str) -> list[str]:
-    """Check credentials against MySkoda (no MQTT) and return the VINs of the account."""
+async def authenticate_account(brand: str, email: str, password: str) -> list[str]:
+    """Check credentials against the brand's backend (no live events) and return the VINs of the account."""
+    if brand != "skoda":
+        from . import vag
+
+        return await asyncio.to_thread(vag.authenticate, brand, email, password)
     from myskoda import MySkoda
 
     async with aiohttp.ClientSession() as http:
@@ -62,7 +66,7 @@ class Runtime:
 
     def start(self) -> None:
         cfg = self.hub.settings
-        self.source = DemoSource(self.hub) if cfg.demo else RealSource(self.hub) if cfg.has_credentials else None
+        self.source = make_source(self.hub)
         if self.source:
             self.task = asyncio.create_task(self.source.run())
 
@@ -76,7 +80,7 @@ class Runtime:
 
 
 def create_app(settings: config.Settings | None = None, store: Store | None = None,
-               authenticate=myskoda_authenticate) -> FastAPI:
+               authenticate=authenticate_account) -> FastAPI:
     cfg = settings or config.load()
     store = store or Store(config.DATA_DIR / "enyaq.db")
     hub = Hub(cfg, store)
@@ -169,6 +173,8 @@ def create_app(settings: config.Settings | None = None, store: Store | None = No
         source = rt.source
         if source is None or not hub.connected:
             raise HTTPException(503, "véhicule non connecté")
+        if name not in hub.capabilities:
+            raise HTTPException(400, f"« {SPECS[name][2]} » n'est pas disponible pour ce véhicule ({brands.get(cfg.brand).label})")
         async with action_lock:  # one command at a time
             try:
                 detail = await asyncio.wait_for(source.execute(name, params), 90)
@@ -178,8 +184,8 @@ def create_app(settings: config.Settings | None = None, store: Store | None = No
             except Exception as e:  # noqa: BLE001
                 status = getattr(e, "status", None)   # aiohttp.ClientResponseError
                 if status:
-                    msg = (f"Škoda a répondu {status} : commande non acceptée (voiture endormie ou indisponible, "
-                           "ou refus du serveur). Réessaie dans un moment.")
+                    msg = (f"{brands.get(hub.settings.brand).label} a répondu {status} : commande non acceptée (voiture endormie "
+                           "ou indisponible, ou refus du serveur). Réessaie dans un moment.")
                 else:
                     msg = f"{type(e).__name__}: {e}"[:200]
                 log.warning("command %s failed: %s", name, f"HTTP {status}" if status else type(e).__name__)
@@ -196,33 +202,36 @@ def create_app(settings: config.Settings | None = None, store: Store | None = No
         try:
             body = await request.json()
             email, password, vin = str(body.get("email", "")).strip(), body.get("password", ""), str(body.get("vin", "")).strip()
+            brand = str(body.get("brand") or brands.DEFAULT_BRAND)
+            if brand not in brands.BRANDS:
+                raise ValueError
         except (ValueError, AttributeError):
             raise HTTPException(400, "requête invalide") from None
         if not (3 <= len(email) <= 254 and "@" in email) or not isinstance(password, str) or not 1 <= len(password) <= 256:
             raise HTTPException(400, "email ou mot de passe invalide")
         login_guard.check()
         try:
-            vins = await asyncio.wait_for(authenticate(email, password), 45)
+            vins = await asyncio.wait_for(authenticate(brand, email, password), 90 if brand != "skoda" else 45)
         except Exception as e:  # noqa: BLE001  (message never contains the password)
             login_guard.fail()
             log.warning("login refused: %s", type(e).__name__)
             raise HTTPException(401, f"Connexion refusée ({type(e).__name__}). Vérifie tes identifiants, ou accepte "
-                                     "d'éventuelles nouvelles conditions dans l'app MySkoda.") from None
+                                     f"d'éventuelles nouvelles conditions dans l'app {brands.get(brand).app}.") from None
         login_guard.ok()
         if not vins:
-            raise HTTPException(400, "aucun véhicule dans ce compte MySkoda")
+            raise HTTPException(400, f"aucun véhicule électrique dans ce compte {brands.get(brand).app}")
         if len(vins) > 1 and vin not in vins:
             return {"ok": False, "choose_vin": vins}
         keep_vin = vin if len(vins) > 1 else ""
         try:
-            config.save_account(email, password, keep_vin)  # keyring first: nothing changes if it fails
+            config.save_account(email, password, keep_vin, brand)  # keyring first: nothing changes if it fails
         except Exception as e:  # noqa: BLE001
             raise HTTPException(500, f"Gestionnaire d'identifiants indisponible ({type(e).__name__})") from None
         await rt.stop()
         if hub.settings.demo or store.get_meta("has_demo_data") == "1":
             store.clear_all()  # demo data must never mix with the real car's history
             store.set_meta("has_demo_data", "0")
-        hub.settings = replace(hub.settings, email=email, password=password, vin=keep_vin, demo=False)
+        hub.settings = replace(hub.settings, email=email, password=password, vin=keep_vin, brand=brand, demo=False)
         hub.reset()
         rt.start()
         hub.add_event("system", f"Compte {config.mask_email(email)} enregistré")
@@ -251,6 +260,9 @@ def create_app(settings: config.Settings | None = None, store: Store | None = No
     async def logout() -> dict:
         await rt.stop()
         config.clear_account()
+        from . import vag
+
+        vag.clear_tokens()
         hub.settings = replace(hub.settings, email="", password="", vin="", demo=False)
         hub.reset()
         hub.add_event("system", "Compte supprimé de cet ordinateur")

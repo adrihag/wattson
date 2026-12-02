@@ -1,4 +1,4 @@
-"""Entry point: python run.py [--open] [--no-tray]"""
+"""Entry point: python run.py [--open] [--no-tray] [--selftest FILE]"""
 
 import asyncio
 import logging
@@ -34,7 +34,24 @@ def open_when_ready(url: str) -> None:
             time.sleep(0.5)
 
 
+def selftest(out: str) -> None:
+    """Packaging check (no account, no network): can every brand's connector be found and the library loaded?"""
+    lines = []
+    try:
+        from carconnectivity import carconnectivity as cc
+
+        lines.append("connectors: " + ",".join(sorted(k.rsplit(".", 1)[-1] for k in cc.discovered_connectors)))
+        lines.append("ok" if {"volkswagen", "seatcupra", "audi"} <= {k.rsplit(".", 1)[-1] for k in cc.discovered_connectors} else "MISSING")
+    except Exception as e:  # noqa: BLE001
+        lines.append(f"FAILED {type(e).__name__}: {e}")
+    with open(out, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+
+
 def main() -> None:
+    if "--selftest" in sys.argv:
+        selftest(sys.argv[sys.argv.index("--selftest") + 1])
+        return
     config.DATA_DIR.mkdir(parents=True, exist_ok=True)
     handlers: list[logging.Handler] = [logging.handlers.RotatingFileHandler(
         config.DATA_DIR / "enyaq.log", maxBytes=1_000_000, backupCount=3, encoding="utf-8")]

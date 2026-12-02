@@ -1,10 +1,10 @@
 # Enyaq Monitor
 
-Tableau de bord **local** pour suivre et piloter une Škoda Enyaq depuis un PC Windows, via l'API MySkoda : charge en direct (puissance, ETA, coût de session), localisation, préchauffage, et toutes les données de l'appli MySkoda.
+Tableau de bord **local** pour suivre et piloter une voiture électrique du groupe Volkswagen (**Škoda, Volkswagen, Cupra/Seat, Audi**) depuis un PC Windows, via les mêmes services que l'appli du constructeur : charge en direct (puissance, ETA, coût de session), localisation, préchauffage et toutes les données disponibles.
 
 Un seul fichier à lancer : **`EnyaqMonitor.exe`**. Pas d'installation, pas de Python, pas de compte administrateur.
 
-> Projet non officiel, sans lien avec Škoda Auto. Il utilise la même API que l'appli MySkoda ; utilise-le à tes risques.
+> Projet non officiel, sans lien avec Škoda, Volkswagen, Cupra, Seat ou Audi. Il utilise les mêmes services que les applis des constructeurs ; utilise-le à tes risques.
 
 ## Aperçu
 
@@ -16,11 +16,29 @@ Un seul fichier à lancer : **`EnyaqMonitor.exe`**. Pas d'installation, pas de P
 | ![Climat](docs/screenshots/climat-light.png) | ![Localisation](docs/screenshots/localisation-light.png) |
 | ![Véhicule](docs/screenshots/vehicule-light.png) | ![Historique](docs/screenshots/historique-light.png) |
 
+## Marques prises en charge
+
+| Marque | Appli à utiliser pour te connecter | Statut |
+|---|---|---|
+| **Škoda** | MySkoda | ✅ Testé en conditions réelles (Enyaq Coupé) |
+| **Volkswagen** | We Connect | 🧪 Bêta : jamais testé sur une vraie voiture |
+| **Cupra / Seat** | My CUPRA / My SEAT | 🧪 Bêta : idem |
+| **Audi** | myAudi | 🧪 Bêta : idem |
+
+Les marques bêta passent par la bibliothèque communautaire [CarConnectivity](https://github.com/tillsteinbach/CarConnectivity). Le code est couvert par des tests sur une voiture simulée, mais pas par un compte réel : **si ça ne marche pas chez toi, ouvre un ticket avec `enyaq.log`** (jamais ton mot de passe).
+
+Ce qui change selon la marque :
+- **Les boutons dépendent de la voiture.** Le tableau de bord n'affiche que les commandes réellement proposées par le constructeur pour ton véhicule (par exemple, pas de « courant AC réduit » ni de sièges chauffants séparés chez VW).
+- **Fréquence de mise à jour : 3 à 5 minutes** pour VW/Cupra/Seat/Audi (contre 20 secondes en charge pour Škoda). Les serveurs du groupe limitent fortement les requêtes ; aller plus vite risquerait de faire bloquer ton compte.
+- **Véhicules électriques et hybrides rechargeables uniquement.** Une voiture thermique n'apparaît pas.
+- **Pas de commandes protégées par un code (S-PIN)** : verrouillage et déverrouillage restent absents, pour toutes les marques.
+- Un seul compte à la fois. Pour changer de marque : Compte → Se déconnecter, puis reconnecte-toi.
+
 ## Installation (3 étapes)
 
 1. Télécharge `EnyaqMonitor.exe` depuis la page [Releases](../../releases) et place-le où tu veux (Bureau, Documents…).
 2. Double-clique dessus. Le tableau de bord s'ouvre dans ton navigateur et une icône apparaît près de l'horloge.
-3. Connecte-toi avec ton compte MySkoda (le même que sur ton téléphone).
+3. Choisis ta marque et connecte-toi avec le compte de l'appli de ton constructeur (le même que sur ton téléphone).
 
 Le mot de passe est conservé dans le **Gestionnaire d'identifiants Windows**, jamais en clair sur le disque.
 
@@ -75,6 +93,7 @@ Tout est dans `%APPDATA%\EnyaqMonitor\` (colle ce chemin dans l'Explorateur) :
 |---|---|
 | `data\enyaq.db` | Historique (SQLite) : sessions, positions, relevés, audit |
 | `data\enyaq.log` | Journal technique, à joindre en cas de bug |
+| `data\vag-<marque>-tokens.json` | Jeton de session VW/Cupra/Audi (évite de se reconnecter à chaque lancement) ; supprimé à la déconnexion |
 | `.env` | Réglages (voir ci-dessous), créé à la première connexion |
 
 Pour tout effacer : quitte l'app, supprime ce dossier et l'entrée « enyaq-monitor » du Gestionnaire d'identifiants Windows. Le bouton de déconnexion du tableau de bord efface aussi le compte enregistré.
@@ -85,7 +104,8 @@ Crée ou édite `%APPDATA%\EnyaqMonitor\.env` (une ligne `CLE=valeur`), puis rel
 
 | Clé | Défaut | Rôle |
 |---|---|---|
-| `SKODA_VIN` | auto | Numéro de série, si tu as plusieurs véhicules |
+| `BRAND` | skoda | `skoda`, `volkswagen`, `cupra` ou `audi` (réglé par l'écran de connexion) |
+| `SKODA_EMAIL` / `SKODA_VIN` | — | Compte et numéro de série, pour toutes les marques (noms historiques) ; en général rien à écrire à la main |
 | `BATTERY_KWH` | 77 | Capacité utile : 77 (Enyaq 80/85), 58 (Enyaq 60) |
 | `PRICE_EUR_KWH` | 0.25 | Prix du kWh pour le coût des sessions |
 | `GRID_VOLTAGE` | 230 | Tension secteur (calcul de l'ampérage) |
@@ -102,7 +122,7 @@ Crée ou édite `%APPDATA%\EnyaqMonitor\.env` (une ligne `CLE=valeur`), puis rel
 - Protection contre les pages web malveillantes : contrôle du Host et de l'Origin, jeton par lancement sur toute commande.
 - Commandes en liste blanche, paramètres validés, fréquence limitée, journal d'audit.
 - **Pas de verrouillage/déverrouillage** ni d'action protégée par le S-PIN : volontairement absent.
-- Tes identifiants ne sont envoyés qu'aux serveurs MySkoda. La carte charge Leaflet (unpkg) et des tuiles CARTO/OpenStreetMap : ces services voient la zone affichée.
+- Tes identifiants ne sont envoyés qu'aux serveurs de ton constructeur (MySkoda, We Connect, My CUPRA/SEAT, myAudi). La carte charge Leaflet (unpkg) et des tuiles CARTO/OpenStreetMap : ces services voient la zone affichée.
 - Pas de télémétrie.
 
 ## Dépannage
@@ -110,8 +130,10 @@ Crée ou édite `%APPDATA%\EnyaqMonitor\.env` (une ligne `CLE=valeur`), puis rel
 | Symptôme | Piste |
 |---|---|
 | Rien ne se passe au double-clic | Cherche l'icône sous la flèche **^**. L'app tourne peut-être déjà ; consulte `enyaq.log` |
-| « Mot de passe invalide » | Vérifie-le sur l'appli MySkoda ; accepte les conditions d'utilisation si l'appli te le demande |
-| Icône grise « ? » | Pas de connexion à MySkoda ; l'app réessaie seule |
+| « Connexion refusée » | Vérifie-le sur l'appli de ton constructeur ; accepte les nouvelles conditions d'utilisation si elle te le demande. Vérifie aussi la marque choisie |
+| Icône grise « ? » | Pas de connexion au constructeur ; l'app réessaie seule |
+| VW/Cupra/Audi : « trop de requêtes » | Le constructeur a limité ton compte ; l'app attend 15 minutes puis réessaie. Évite de relancer l'app en boucle |
+| Un bouton manque | Le constructeur ne propose pas cette commande pour ton véhicule |
 | Commande « envoyée, confirmation en attente » | La voiture est endormie ou hors réseau ; réessaie, ou utilise « Réveil » dans l'onglet Véhicule |
 | Port déjà utilisé | Mets `PORT=8766` dans `.env` |
 | Certains encarts vides | Škoda ne fournit pas ces données pour ton modèle, ou son serveur est en erreur (visible dans « Tout MySkoda ») |
@@ -128,6 +150,8 @@ python -m venv .venv
 .\build.ps1                             # tests, puis dist\EnyaqMonitor.exe + .sha256
 ```
 
-Architecture : `enyaq/sources.py` (API MySkoda + MQTT, sondage), `hub.py` (état, événements), `store.py` (SQLite), `alerts.py` + `notify.py` (notifications), `tray.py` (icône), `autostart.py`, `app.py` (FastAPI, SSE), `static/` (interface en JS pur). Depuis les sources, données et `.env` restent dans le dossier du projet ; l'exe, lui, utilise `%APPDATA%\EnyaqMonitor`.
+Architecture : `enyaq/sources.py` (MySkoda + MQTT, démo), `vag.py` (VW/Cupra/Seat/Audi via CarConnectivity, capacités déduites des commandes de la voiture), `brands.py` (marques), `hub.py` (état, événements), `store.py` (SQLite), `alerts.py` + `notify.py` (notifications), `tray.py` (icône), `autostart.py`, `app.py` (FastAPI, SSE), `static/` (interface en JS pur). Depuis les sources, données et `.env` restent dans le dossier du projet (ou `ENYAQ_HOME` s'il est défini) ; l'exe, lui, utilise `%APPDATA%\EnyaqMonitor`.
+
+Vérifier le packaging sans compte : `EnyaqMonitor.exe --selftest fichier.txt` écrit `ok` si les connecteurs de toutes les marques sont embarqués.
 
 Publier une version : mettre à jour `__version__` (`enyaq/__init__.py`) et le [CHANGELOG](CHANGELOG.md), lancer `.\build.ps1`, créer le tag `vX.Y.Z` puis la release avec l'exe et son `.sha256`.

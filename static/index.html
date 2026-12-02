@@ -51,7 +51,7 @@
   <button data-tab="map"><span>📍</span>Localisation</button>
   <button data-tab="vehicle"><span>🚗</span>Véhicule</button>
   <button data-tab="history"><span>📈</span>Historique</button>
-  <button data-tab="all"><span>🧩</span>Tout MySkoda</button>
+  <button data-tab="all"><span>🧩</span><span class="appName">MySkoda</span> en détail</button>
   <button data-tab="log"><span>📜</span>Journal</button>
 </nav>
 
@@ -145,12 +145,12 @@
       <button class="btn" data-act="charging_stop">⏸ Arrêter</button>
     </div>
     <div class="kv" style="margin-top:16px">
-      <span>Limite de charge</span>
-      <span><select class="sel" id="limit"><option>50</option><option>60</option><option>70</option><option>80</option><option>90</option><option>100</option></select> %
+      <span data-cap="set_charge_limit">Limite de charge</span>
+      <span data-cap="set_charge_limit"><select class="sel" id="limit"><option>50</option><option>60</option><option>70</option><option>80</option><option>90</option><option>100</option></select> %
         <button class="btn sm" id="setLimit">Appliquer</button></span>
-      <span>Courant AC réduit</span><span><label class="sw"><input type="checkbox" id="reduced"><i></i></label></span>
-      <span>Mode soin batterie 🌱</span><span><label class="sw"><input type="checkbox" id="care"><i></i></label></span>
-      <span>Déverrouillage auto de la prise</span><span><label class="sw"><input type="checkbox" id="unlockPlug"><i></i></label></span>
+      <span data-cap="set_reduced_current">Courant AC réduit</span><span data-cap="set_reduced_current"><label class="sw"><input type="checkbox" id="reduced"><i></i></label></span>
+      <span data-cap="set_care_mode">Mode soin batterie 🌱</span><span data-cap="set_care_mode"><label class="sw"><input type="checkbox" id="care"><i></i></label></span>
+      <span data-cap="set_auto_unlock_plug">Déverrouillage auto de la prise</span><span data-cap="set_auto_unlock_plug"><label class="sw"><input type="checkbox" id="unlockPlug"><i></i></label></span>
     </div>
   </section>
 </main>
@@ -164,7 +164,7 @@
     <div id="acMood" style="margin:4px 0 14px;font-weight:700"></div>
     <div class="kv" id="acKv"></div>
   </section>
-  <section class="p c4">
+  <section class="p c4" data-cap="preheat climate_start">
     <h2><em>🔥</em>Préchauffer ma voiture</h2>
     <div class="temp-face"><b id="tempVal">21.0</b><small>°C</small></div>
     <div class="steppers"><button id="tempMinus" aria-label="Moins">−</button><button id="tempPlus" aria-label="Plus">+</button></div>
@@ -176,28 +176,28 @@
       <button data-temp="24" data-defrost="1">🧊 Givre ! 24°</button>
     </div>
     <div class="toggle">
-      <label class="tg"><input type="checkbox" id="seatL"><span>🪑 Siège conducteur</span></label>
-      <label class="tg"><input type="checkbox" id="seatR"><span>🪑 Siège passager</span></label>
-      <label class="tg"><input type="checkbox" id="windows"><span>🪟 Dégivrage vitres</span></label>
+      <label class="tg" data-cap="set_seats"><input type="checkbox" id="seatL"><span>🪑 Siège conducteur</span></label>
+      <label class="tg" data-cap="set_seats"><input type="checkbox" id="seatR"><span>🪑 Siège passager</span></label>
+      <label class="tg" data-cap="window_heating_start"><input type="checkbox" id="windows"><span>🪟 Dégivrage vitres</span></label>
     </div>
     <div class="btns">
-      <button class="btn hot big-btn" id="preheat">🔥 Préchauffer</button>
+      <button class="btn hot big-btn" id="preheat" data-cap="preheat">🔥 Préchauffer</button>
       <button class="btn big-btn" data-act="climate_stop">⏹ Arrêter</button>
     </div>
     <p class="dim small" style="margin:12px 0 0">Sièges et dégivrage sont réglés juste avant le démarrage. Sans prise branchée, active « clim sans prise ».</p>
   </section>
   <section class="p c4">
-    <h2><em>⚙️</em>Réglages</h2>
+    <h2 data-cap="ac_without_external_power ac_at_unlock window_heating_start"><em>⚙️</em>Réglages</h2>
     <div class="kv">
-      <span>Clim sans prise (sur batterie)</span><span><label class="sw"><input type="checkbox" id="acNoPower"><i></i></label></span>
-      <span>Clim au déverrouillage</span><span><label class="sw"><input type="checkbox" id="acUnlock"><i></i></label></span>
+      <span data-cap="ac_without_external_power">Clim sans prise (sur batterie)</span><span data-cap="ac_without_external_power"><label class="sw"><input type="checkbox" id="acNoPower"><i></i></label></span>
+      <span data-cap="ac_at_unlock">Clim au déverrouillage</span><span data-cap="ac_at_unlock"><label class="sw"><input type="checkbox" id="acUnlock"><i></i></label></span>
     </div>
-    <div class="btns" style="margin-top:14px">
+    <div class="btns" style="margin-top:14px" data-cap="window_heating_start">
       <button class="btn" data-act="window_heating_start">🪟 Vitres ON</button>
       <button class="btn" data-act="window_heating_stop">🪟 Vitres OFF</button>
     </div>
-    <h2 style="margin-top:22px"><em>⏰</em>Programmations</h2>
-    <div id="acTimers" class="dim">—</div>
+    <h2 style="margin-top:22px" data-brand="skoda"><em>⏰</em>Programmations</h2>
+    <div id="acTimers" class="dim" data-brand="skoda">—</div>
   </section>
 </main>
 
@@ -238,7 +238,7 @@
     <h2><em>🔌</em>Mes sessions de charge <span class="dim" style="margin-left:auto;font-weight:600">clic = voir la courbe</span></h2>
     <div style="max-height:380px;overflow:auto"><table id="sessions"><thead><tr><th>#</th><th>Début</th><th>SoC</th><th>kWh</th><th>moy</th><th>max</th></tr></thead><tbody></tbody></table></div>
   </section>
-  <section class="p c6"><h2><em>🗂️</em>Historique de charge MySkoda</h2><div class="kv" id="hCharging" style="max-height:380px;overflow:auto"></div></section>
+  <section class="p c6"><h2><em>🗂️</em>Historique de charge <span class="appName">MySkoda</span></h2><div class="kv" id="hCharging" style="max-height:380px;overflow:auto"></div></section>
   <section class="p c12"><h2><em>🛤️</em>Trajets détaillés</h2><div class="kv" id="hTrips" style="max-height:380px;overflow:auto"></div></section>
 </main>
 
@@ -268,7 +268,9 @@
     <svg viewBox="0 0 480 190" aria-hidden="true"><use href="#carBase"/>
       <g transform="translate(110,152)"><use href="#wheelG"/></g><g transform="translate(372,152)"><use href="#wheelG"/></g></svg>
     <h3>Salut ! On se connecte ? 👋</h3>
-    <p class="dim small" style="text-align:center;margin:0 0 6px">Utilise le compte de l'app MySkoda de ton téléphone. Le mot de passe est vérifié auprès de Škoda puis rangé dans le Gestionnaire d'identifiants Windows — jamais en clair, jamais dans les logs.</p>
+    <label>Marque<select id="lBrand" class="sel" style="width:100%;margin-top:5px"></select></label>
+    <p id="lExp" class="small" style="margin:0 0 6px;color:var(--warn,#b36b00)" hidden>🧪 Marque encore peu testée en conditions réelles : certaines données ou commandes peuvent manquer. Les mises à jour se font toutes les 3 à 5 minutes.</p>
+    <p class="dim small" style="text-align:center;margin:0 0 6px">Utilise le compte de l'app <b class="appName">MySkoda</b> de ton téléphone. Le mot de passe est vérifié auprès du constructeur puis rangé dans le Gestionnaire d'identifiants Windows — jamais en clair, jamais dans les logs.</p>
     <label>Email<input type="email" id="lEmail" name="username" autocomplete="username" required></label>
     <label>Mot de passe<input type="password" id="lPass" name="password" autocomplete="current-password" required></label>
     <label id="lVinRow" hidden>Véhicule<select id="lVin" class="sel" style="width:100%;margin-top:5px"></select></label>
@@ -278,7 +280,7 @@
   <div id="accountBox" class="p" hidden>
     <svg viewBox="0 0 480 190" aria-hidden="true"><use href="#carBase"/>
       <g transform="translate(110,152)"><use href="#wheelG"/></g><g transform="translate(372,152)"><use href="#wheelG"/></g></svg>
-    <h3>Compte MySkoda</h3>
+    <h3>Compte <span class="appName">MySkoda</span></h3>
     <p style="text-align:center">Connecté en tant que <b id="accEmail">—</b></p>
     <p class="dim small" style="text-align:center">« Se déconnecter » supprime le mot de passe de cet ordinateur et arrête la collecte. L'historique local est conservé.</p>
     <div class="btns" style="justify-content:center"><button class="btn" id="logoutBtn">Se déconnecter</button><button class="btn go" id="aClose">Fermer</button></div>

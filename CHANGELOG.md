@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0 — 2026-12-02
+
+### Ajouté
+- **Volkswagen, Cupra/Seat et Audi** (en plus de Škoda) via CarConnectivity : charge, climat/préchauffage, position, ouvrants, kilométrage, toutes les données brutes.
+- Choix de la marque sur l'écran de connexion ; libellés adaptés (We Connect, My CUPRA/SEAT, myAudi).
+- Le tableau de bord n'affiche que les commandes réellement proposées par la voiture (capacités).
+- `EnyaqMonitor.exe --selftest fichier.txt` : contrôle du packaging.
+- Variable `ENYAQ_HOME` pour déplacer le dossier de données.
+
+### À savoir
+- Les marques autres que Škoda sont en **bêta** : testées sur une voiture simulée uniquement, pas sur un vrai compte.
+- Mise à jour toutes les 3 à 5 minutes pour ces marques (limites des serveurs du groupe).
+- Un jeton de session `vag-<marque>-tokens.json` est conservé dans le dossier de données ; il est supprimé à la déconnexion.
+
 ## 1.0.0 — 2026-12-02
 
 Première version publiée : exécutable Windows autonome.

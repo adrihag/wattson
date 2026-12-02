@@ -5,6 +5,7 @@ import logging
 import time
 
 from .alerts import Alerts
+from . import brands
 from .config import Settings, mask_email
 from .store import Store
 
@@ -18,6 +19,7 @@ class Hub:
         self.connected = False
         self.model: str | None = None
         self.vin: str | None = None
+        self.capabilities: list[str] = []   # dashboard actions this car offers (set by the data source)
         self.last: dict | None = None
         self.events: list[dict] = []
         self.snaps: dict[str, dict] = store.load_snapshots()
@@ -29,6 +31,7 @@ class Hub:
     def reset(self) -> None:
         """Forget live state after an account change; clients resync on the 'reset' message."""
         self.connected, self.model, self.vin, self.last, self.snaps = False, None, None, None, {}
+        self.capabilities = []
         self.session = {"id": self.store.last_session_id(), "energy": 0.0, "last_ts": None,
                         "last_power": 0.0, "active": False}
         self.alerts.reset()
@@ -81,7 +84,11 @@ class Hub:
 
     def view(self) -> dict:
         cfg = self.settings
+        brand = brands.get(cfg.brand)
         return {
+            "brand": brand.id, "brand_label": brand.label, "brand_app": brand.app, "tested": brand.tested,
+            "brands": [{"id": b.id, "label": b.label, "app": b.app, "tested": b.tested} for b in brands.BRANDS.values()],
+            "capabilities": self.capabilities,
             "connected": self.connected, "demo": cfg.demo, "model": self.model, "vin": self.vin,
             "last": self.last, "events": self.events,
             "battery_kwh": cfg.battery_kwh, "price": cfg.price_kwh, "grid_v": cfg.grid_v,
