@@ -8,10 +8,11 @@ import threading
 import time
 import urllib.request
 import webbrowser
+from contextlib import suppress
 
 import uvicorn
 
-from enyaq import config
+from enyaq import autostart, config
 from enyaq.app import create_app
 from enyaq.tray import Tray
 
@@ -52,6 +53,7 @@ def main() -> None:
     if "--selftest" in sys.argv:
         selftest(sys.argv[sys.argv.index("--selftest") + 1])
         return
+    config.migrate_home()
     config.DATA_DIR.mkdir(parents=True, exist_ok=True)
     handlers: list[logging.Handler] = [logging.handlers.RotatingFileHandler(
         config.DATA_DIR / "enyaq.log", maxBytes=1_000_000, backupCount=3, encoding="utf-8")]
@@ -71,6 +73,9 @@ def main() -> None:
     log.info("démarrage (%s) sur %s", "DÉMO" if cfg.demo else "réel", url)
     # log_config=None: uvicorn's default logging config crashes under pythonw (no stderr) and we log to the file anyway
     server = uvicorn.Server(uvicorn.Config(app, host=cfg.host, port=cfg.port, log_level="warning", log_config=None))
+    if config.FROZEN:
+        with suppress(Exception):
+            autostart.migrate()
     tray = Tray(app.state.hub, url, on_quit=lambda: setattr(server, "should_exit", True)) if cfg.tray and "--no-tray" not in sys.argv else None
     if tray:
         tray.start()

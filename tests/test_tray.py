@@ -33,7 +33,7 @@ def test_idle_green_and_low_red():
 def test_offline_and_login_are_grey():
     assert status(fake_hub(connected=False))["color"] == GREY
     login = status(fake_hub(creds=False))
-    assert login["color"] == GREY and "connexion MySkoda requise" in login["tip"]
+    assert login["color"] == GREY and "connexion requise" in login["tip"] and login["tip"].startswith("Wattson")
 
 
 def test_climate_dot_flagged():

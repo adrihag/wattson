@@ -70,6 +70,7 @@ const ICONS = {
   wave: '<path d="M2 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/>',
   droplet: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
   factory: '<path d="M3 21V10l6 4v-4l6 4V6h3v15z"/>',
+  paw: '<circle cx="6" cy="11" r="2.2"/><circle cx="10" cy="6.5" r="2.2"/><circle cx="14" cy="6.5" r="2.2"/><circle cx="18" cy="11" r="2.2"/><path d="M12 12c-3 0-6 3-6 6 0 2 2 2.5 3.5 2 1-.4 1.7-.7 2.5-.7s1.5.3 2.5.7c1.5.5 3.5 0 3.5-2 0-3-3-6-6-6z"/>',
 };
 
 /* emoji -> icon */
@@ -82,7 +83,7 @@ const EMO = {
   '📡': 'signal', '📶': 'signalBars', '🧪': 'flask', '🕹': 'gamepad', '🌱': 'leaf', '🌿': 'leaf', '❄': 'snow', '🧊': 'snow', '🔒': 'lock',
   '🚪': 'door', '🧳': 'case', '💡': 'bulb', '⚠': 'alert', '💶': 'euro', '🌐': 'globe', '🏷': 'tag', '✨': 'sparkles', '🎨': 'sparkles',
   '🏎': 'gauge', '⏱': 'timer', '📄': 'file', '🖼': 'image', '🔗': 'link', '🔑': 'key', '🔍': 'search', '✉': 'mail', '📞': 'phone', '📏': 'ruler',
-  '🌊': 'wave', '🛢': 'droplet', '🏭': 'factory', '🧬': 'sparkles', '📋': 'list', '🔖': 'tag', '🔢': 'grid', '🚦': 'signalBars',
+  '🌊': 'wave', '🐾': 'paw', '🐱': 'paw', '🛢': 'droplet', '🏭': 'factory', '🧬': 'sparkles', '📋': 'list', '🔖': 'tag', '🔢': 'grid', '🚦': 'signalBars',
 };
 const stripVS = s => s.replace(/️/g, '');
 const icon = name => `<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-${name}"/></svg>`;

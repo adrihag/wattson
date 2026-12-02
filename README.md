@@ -1,8 +1,12 @@
-# Enyaq Monitor
+<p align="center"><img src="docs/wattson.png" width="170" alt="Wattson, le chat expert en véhicules électriques"></p>
+
+# Wattson
+
+> Ton chat expert en véhicules électriques : il garde un œil sur ta batterie, te le dit avec le sourire, et se laisse relooker.
 
 Tableau de bord **local** pour suivre et piloter une voiture électrique du groupe Volkswagen (**Škoda, Volkswagen, Cupra/Seat, Audi**) depuis un PC Windows, via les mêmes services que l'appli du constructeur : charge en direct (puissance, ETA, coût de session), localisation, préchauffage et toutes les données disponibles.
 
-Un seul fichier à lancer : **`EnyaqMonitor.exe`**. Pas d'installation, pas de Python, pas de compte administrateur.
+Un seul fichier à lancer : **`Wattson.exe`**. Pas d'installation, pas de Python, pas de compte administrateur.
 
 > Projet non officiel, sans lien avec Škoda, Volkswagen, Cupra, Seat ou Audi. Il utilise les mêmes services que les applis des constructeurs ; utilise-le à tes risques.
 
@@ -12,11 +16,25 @@ Un seul fichier à lancer : **`EnyaqMonitor.exe`**. Pas d'installation, pas de P
 
 | | |
 |---|---|
-| ![Charge](docs/screenshots/charge-dark.png) | ![Climat](docs/screenshots/climat-dark.png) |
-| ![Localisation](docs/screenshots/localisation-dark.png) | ![Véhicule](docs/screenshots/vehicule-dark.png) |
-| ![Charge, thème clair](docs/screenshots/charge-light.png) | ![Historique](docs/screenshots/historique-dark.png) |
+| ![Charge](docs/screenshots/charge-dark.png) | ![Atelier de Wattson](docs/screenshots/wattson-dark.png) |
+| ![Climat](docs/screenshots/climat-dark.png) | ![Localisation](docs/screenshots/localisation-dark.png) |
+| ![Véhicule](docs/screenshots/vehicule-dark.png) | ![Charge, thème clair](docs/screenshots/charge-light.png) |
 
-L'interface change de couleur selon l'état de la voiture : vert au repos, ambre en charge, orange ou bleu pendant un préchauffage ou une clim, rouge sous 15 %. Un clic sur la voiture… et elle te répond.
+L'interface change de couleur selon l'état de la voiture : vert au repos, ambre en charge, rouge sous 15 %.
+
+## Wattson, ta mascotte
+
+Wattson est un chat gris qui se tient sur ses pattes arrière et commente ce qui se passe dans une bulle : charge en cours, objectif atteint, batterie basse, commande envoyée… Ses yeux suivent ta souris. Sa queue se branche à une prise quand la voiture est branchée, il met une écharpe quand le chauffage tourne et des lunettes de soleil quand la clim souffle.
+
+**L'atelier** (onglet *Wattson*) permet de le personnaliser :
+- son prénom, son pelage (gris, noir, roux, blanc, crème, chocolat, bleu), son motif (uni, tigré, chaussettes, smoking), ses yeux ;
+- ses lunettes, son chapeau (casque, casquette, bonnet, couronne), son collier ;
+- sa façon de parler : *jovial* (par défaut), *expert* (chiffres et conseils) ou *sobre* (le strict minimum) ;
+- la possibilité de le laisser se promener dans les autres onglets, ou de le garder dans son atelier.
+
+Le look est enregistré avec tes autres données. Un bouton « Surprends-moi » tire une tenue au hasard.
+
+Il a aussi quelques petits secrets. Indice : il aime qu'on le caresse, il n'aime pas qu'on lui touche le ventre, et il a une passion pour les points rouges.
 
 ## Marques prises en charge
 
@@ -43,7 +61,7 @@ Ce qui change selon la marque :
 
 ## Installation (3 étapes)
 
-1. Télécharge `EnyaqMonitor.exe` depuis la page [Releases](../../releases) et place-le où tu veux (Bureau, Documents…).
+1. Télécharge `Wattson.exe` depuis la page [Releases](../../releases) et place-le où tu veux (Bureau, Documents…).
 2. Double-clique dessus. Le tableau de bord s'ouvre dans ton navigateur et une icône apparaît près de l'horloge.
 3. Choisis ta marque et connecte-toi avec le compte de l'appli de ton constructeur (le même que sur ton téléphone).
 
@@ -53,7 +71,7 @@ Le mot de passe est conservé dans le **Gestionnaire d'identifiants Windows**, j
 Normal : l'exécutable n'est pas signé numériquement (une signature coûte plusieurs centaines d'euros par an). Clique sur **Informations complémentaires → Exécuter quand même**. Tu peux vérifier l'intégrité du fichier avec le fichier `.sha256` publié à côté :
 
 ```powershell
-(Get-FileHash .\EnyaqMonitor.exe -Algorithm SHA256).Hash   # doit correspondre au contenu du .sha256
+(Get-FileHash .\Wattson.exe -Algorithm SHA256).Hash   # doit correspondre au contenu du .sha256
 ```
 
 Certains antivirus se méfient des exécutables créés avec PyInstaller. Le code source complet est dans ce dépôt, tu peux reconstruire l'exe toi-même (voir plus bas).
@@ -94,20 +112,22 @@ Certaines données dépendent de ton modèle : un endpoint indisponible pour ta 
 
 ## Où sont mes données ?
 
-Tout est dans `%APPDATA%\EnyaqMonitor\` (colle ce chemin dans l'Explorateur) :
+Tout est dans `%APPDATA%\Wattson\` (colle ce chemin dans l'Explorateur) :
 
 | Fichier | Rôle |
 |---|---|
-| `data\enyaq.db` | Historique (SQLite) : sessions, positions, relevés, audit |
+| `data\enyaq.db` | Historique + look de Wattson (SQLite) : sessions, positions, relevés, audit |
 | `data\enyaq.log` | Journal technique, à joindre en cas de bug |
 | `data\vag-<marque>-tokens.json` | Jeton de session VW/Cupra/Audi (évite de se reconnecter à chaque lancement) ; supprimé à la déconnexion |
 | `.env` | Réglages (voir ci-dessous), créé à la première connexion |
+
+Si tu viens de la version précédente (dossier `EnyaqMonitor`), tes données sont copiées automatiquement au premier lancement et l'ancien dossier n'est pas supprimé. Ton mot de passe enregistré et l'option « Démarrer avec Windows » sont conservés.
 
 Pour tout effacer : quitte l'app, supprime ce dossier et l'entrée « enyaq-monitor » du Gestionnaire d'identifiants Windows. Le bouton de déconnexion du tableau de bord efface aussi le compte enregistré.
 
 ## Réglages (optionnels)
 
-Crée ou édite `%APPDATA%\EnyaqMonitor\.env` (une ligne `CLE=valeur`), puis relance l'app.
+Crée ou édite `%APPDATA%\Wattson\.env` (une ligne `CLE=valeur`), puis relance l'app.
 
 | Clé | Défaut | Rôle |
 |---|---|---|
@@ -154,11 +174,11 @@ python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt pyinstaller pytest
 .venv\Scripts\python run.py --open      # lancer depuis les sources
 .venv\Scripts\python -m pytest -q       # tests
-.\build.ps1                             # tests, puis dist\EnyaqMonitor.exe + .sha256
+.\build.ps1                             # tests, puis dist\Wattson.exe + .sha256
 ```
 
-Architecture : `enyaq/sources.py` (MySkoda + MQTT, démo), `vag.py` (VW/Cupra/Seat/Audi via CarConnectivity, capacités déduites des commandes de la voiture), `brands.py` (marques), `hub.py` (état, événements), `store.py` (SQLite), `alerts.py` + `notify.py` (notifications), `tray.py` (icône), `autostart.py`, `app.py` (FastAPI, SSE), `static/` (interface en JS pur). Depuis les sources, données et `.env` restent dans le dossier du projet (ou `ENYAQ_HOME` s'il est défini) ; l'exe, lui, utilise `%APPDATA%\EnyaqMonitor`.
+Architecture : `enyaq/sources.py` (MySkoda + MQTT, démo), `vag.py` (VW/Cupra/Seat/Audi via CarConnectivity, capacités déduites des commandes de la voiture), `brands.py` (marques), `hub.py` (état, événements), `store.py` (SQLite), `alerts.py` + `notify.py` (notifications), `tray.py` (icône), `autostart.py`, `app.py` (FastAPI, SSE), `static/` (interface en JS pur). Depuis les sources, données et `.env` restent dans le dossier du projet (ou `ENYAQ_HOME` s'il est défini) ; l'exe, lui, utilise `%APPDATA%\Wattson`.
 
-Vérifier le packaging sans compte : `EnyaqMonitor.exe --selftest fichier.txt` écrit `ok` si les connecteurs de toutes les marques sont embarqués.
+Vérifier le packaging sans compte : `Wattson.exe --selftest fichier.txt` écrit `ok` si les connecteurs de toutes les marques sont embarqués.
 
 Publier une version : mettre à jour `__version__` (`enyaq/__init__.py`) et le [CHANGELOG](CHANGELOG.md), lancer `.\build.ps1`, créer le tag `vX.Y.Z` puis la release avec l'exe et son `.sha256`.

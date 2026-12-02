@@ -19,11 +19,11 @@ def status(hub) -> dict:
     """Everything the icon needs, as plain data (kept free of GUI code so it is easy to test)."""
     cfg = hub.settings
     if not cfg.has_credentials and not cfg.demo:
-        return {"mode": "login", "color": GREY, "glyph": "?", "tip": "Enyaq · connexion MySkoda requise (clique pour ouvrir)",
+        return {"mode": "login", "color": GREY, "glyph": "?", "tip": "Wattson · connexion requise (clique pour ouvrir)",
                 "line": "Connexion MySkoda requise"}
     last = hub.last
     if not hub.connected or not last or last.get("soc") is None:
-        return {"mode": "offline", "color": GREY, "glyph": "?", "tip": "Enyaq · connexion à MySkoda…", "line": "Connexion à MySkoda…"}
+        return {"mode": "offline", "color": GREY, "glyph": "?", "tip": "Wattson · connexion au constructeur…", "line": "Connexion à MySkoda…"}
     soc, state = round(last["soc"]), last["state"]
     charging = state == "CHARGING"
     ac = (hub.snaps.get("air_conditioning") or {}).get("data") or {}
@@ -44,7 +44,7 @@ def status(hub) -> dict:
     color = AMBER if charging else RED if soc < 15 else GREEN
     line = " · ".join(parts)
     return {"mode": "charging" if charging else "idle", "color": color, "glyph": str(min(soc, 100)), "climate": climate,
-            "tip": ("Enyaq · " + line)[:127], "line": line}
+            "tip": ("Wattson · " + line)[:127], "line": line}
 
 
 def render(st: dict, size: int = 64):
@@ -52,7 +52,12 @@ def render(st: dict, size: int = 64):
 
     img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle((2, 2, size - 3, size - 3), radius=size // 4, fill=st["color"] + (255,))
+    s = size / 64
+    for sx in (1, -1):   # cat ears: Wattson keeps an eye on the battery
+        cx = size / 2 + sx * 17 * s
+        d.polygon([(cx - sx * 13 * s, 22 * s), (cx + sx * 1 * s, 1 * s), (cx + sx * 15 * s, 22 * s)], fill=st["color"] + (255,))
+        d.polygon([(cx - sx * 7 * s, 20 * s), (cx + sx * 1 * s, 8 * s), (cx + sx * 9 * s, 20 * s)], fill=(255, 255, 255, 120))
+    d.rounded_rectangle((2, 12 * s, size - 3, size - 3), radius=size // 4, fill=st["color"] + (255,))
     glyph = st["glyph"]
     px = int(size * (0.62 if len(glyph) <= 2 else 0.46))
     font = None
@@ -119,7 +124,7 @@ class Tray:
                 Menu.SEPARATOR,
                 Item("Quitter", self.quit),
             )
-            self.icon = pystray.Icon("EnyaqMonitor", render(st), st["tip"], menu)
+            self.icon = pystray.Icon("Wattson", render(st), st["tip"], menu)
             self.icon.run_detached()
         except Exception:  # noqa: BLE001  (no tray available: the app still works headless)
             log.exception("tray unavailable")

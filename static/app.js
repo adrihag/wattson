@@ -441,14 +441,10 @@ function renderHero(s, ch) {
   $('hero').classList.toggle('heating', cmode === 'heating'); $('hero').classList.toggle('cooling', cmode === 'cooling');
   document.body.dataset.state = st.connected === false ? 'offline' : s.soc != null && s.soc < 15 && !ch ? 'low' : ch ? 'charging' : cmode || 'idle';
   $('climBadge').hidden = !cmode; if (cmode) $('climBadge').textContent = `${cmode === 'heating' ? '🔥' : '❄️'} ${fmt(ac.target_temperature?.temperature_value, 1, ' °C')}`;
-  let mood;
-  if (ch) mood = s.remaining_min != null && s.remaining_min <= 30 ? `Presque ! Encore ${hm(s.remaining_min)} avant ${tgt ?? 100} % ☕` : `Ton Enyaq fait le plein d'électrons ⚡ ${fmt(s.power, 1)} kW`;
-  else if (s.state === 'CONNECT_CABLE') mood = `Pas branchée pour le moment, mais ${fmt(s.range_km, 0)} km d'autonomie 🌿`;
-  else if (['CHARGING_ERROR', 'ERROR'].includes(s.state)) mood = 'Aïe, la charge a un souci 😬 Jette un œil au journal.';
-  else if (tgt && soc >= tgt - .5) mood = `Batterie à ${fmt(soc, 0)} % : objectif atteint ! 🎉`;
-  else mood = `Branchée et prête à charger 🔌 (${fmt(soc, 0)} %)`;
-  if (climOn) mood += ' · Préchauffage en cours 🔥';
-  $('mood').textContent = mood;
+  const mood = Wattson.moodText({charging: ch, remaining_min: s.remaining_min, target: tgt, soc, power: s.power, ctype: s.ctype, state: s.state, range_km: s.range_km, climOn});
+  $('mood').textContent = mood; Wattson.setDefault(mood);
+  const mkey = st.connected === false ? 'sleepy' : ch ? 'charging' : (['CHARGING_ERROR', 'ERROR'].includes(s.state) || (soc != null && soc < 15)) ? 'worried' : tgt && soc >= tgt - .5 ? 'happy' : 'normal';
+  Wattson.setState({base: mkey, plugged: s.state !== 'CONNECT_CABLE', charging: ch, scarf: cmode === 'heating', sun: cmode === 'cooling'});
   const chip = (icon, v, label) => `<div class="chip"><em>${icon}</em><div><b>${v}</b><small>${label}</small></div></div>`;
   const out = ac?.outside_temperature?.temperature_value, E = s.energy_kwh || 0;
   $('heroChips').innerHTML = [
@@ -499,7 +495,8 @@ $('themeBtn').textContent = isDark() ? '☀️' : '🌙';
 $('themeBtn').onclick = () => setTheme(isDark() ? 'light' : 'dark');
 function party() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const em = ['🎉', '⚡', '🔋', '🌿', '✨', '🥳'];
+  Wattson.react('party');
+  const em = ['🎉', '⚡', '🔋', '🐟', '✨', '🥳', '🐾'];
   for (let i = 0; i < 28; i++) {
     const e = document.createElement('span'); e.className = 'confetti'; e.textContent = em[i % em.length];
     e.style.left = Math.random() * 100 + 'vw'; e.style.animationDelay = Math.random() * .8 + 's'; e.style.fontSize = 18 + Math.random() * 16 + 'px';
@@ -512,7 +509,8 @@ function party() {
 function applyBrand() {
   document.querySelectorAll('.appName:not(#loginForm .appName)').forEach(e => e.textContent = st.brand_app || 'MySkoda');
   const caps = new Set(st.capabilities || []);
-  const known = st.connected || caps.size > 0;   // while offline keep everything visible instead of flickering
+  // hide only when the backend states what the car offers; an older backend (no list), or no data yet, shows everything
+  const known = Array.isArray(st.capabilities) && (st.connected || caps.size > 0);
   document.querySelectorAll('[data-act]').forEach(b => { b.hidden = known && !caps.has(b.dataset.act); });
   document.querySelectorAll('[data-brand]').forEach(e => { e.hidden = (st.brand || 'skoda') !== e.dataset.brand; });   // Škoda-only data
   document.querySelectorAll('[data-cap]').forEach(e => { e.hidden = known && !e.dataset.cap.split(' ').some(c => caps.has(c)); });
@@ -572,10 +570,10 @@ async function resync() { await refreshState(); await loadSnaps(); await loadHis
 /* ---------- orchestration ---------- */
 function renderTab() {
   ({charge: () => { renderCharge(); drawCharts(); }, climate: renderClimate, map: renderMap, vehicle: renderVehicle,
-    history: () => { renderHistory(); loadSessions(); }, all: renderAll, log: () => { renderNotify(); renderLog(); renderAudit(); }})[tab]();
+    history: () => { renderHistory(); loadSessions(); }, all: renderAll, log: () => { renderNotify(); renderLog(); renderAudit(); }, wattson: () => {}})[tab]();
 }
 function showTab(t) {
-  tab = t;
+  tab = t; Wattson.place(t);
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   document.querySelectorAll('.tab').forEach(m => m.classList.toggle('on', m.id === 'tab-' + t));
   renderTab();
@@ -599,6 +597,7 @@ function connect() {
     const msg = JSON.parse(m.data);
     if (msg.sample) { last = msg.sample; hist.push(last); if (hist.length > 30000) hist.shift(); if (tab === 'charge') { renderCharge(); drawCharts(); } }
     if (msg.event?.kind === 'session' && /^Fin de session/.test(msg.event.text) && last?.target && last.soc >= last.target - 1) { party(); toast('🎉 Charge terminée !'); }
+    if (msg.event && ['action', 'error', 'session'].includes(msg.event.kind)) Wattson.react(msg.event.kind, msg.event.text);
     if (msg.event) { st.events = [msg.event, ...(st.events || [])].slice(0, 120); if (tab === 'log') renderLog(); }
     if (msg.reset) { last = null; hist = []; snaps = {}; resync(); }
     if (msg.snap) { snaps[msg.snap] = await get('/api/data/' + msg.snap); if (tab !== 'map') renderTab(); }
@@ -610,10 +609,12 @@ setInterval(() => { if (last) $('age').textContent = `dernière mesure il y a ${
 setInterval(refreshState, 15000);
 addEventListener('resize', drawCharts);
 (async () => { await refreshState(); await loadSnaps(); await loadHistory(); connect(); })();
+Wattson.init();
 
 /* ---------- Little joys ---------- */
 document.body.dataset.state = document.body.dataset.state || 'offline';
 document.querySelector('.hero-car').addEventListener('click', () => {
   const c = document.querySelector('.hero-car'); c.classList.remove('honk'); void c.offsetWidth; c.classList.add('honk');
-  toast(['Pouet pouet ! 📯 (juste pour rire)', 'Ta voiture te fait coucou 👋', 'Vroum… enfin, zzzzt ⚡ (elle est électrique)'][Math.floor(Math.random() * 3)]);
+  Wattson.temp('surprised', 1500, 'point');
+  Wattson.say(['Pouet pouet ! 📯 (c\'est moi qui klaxonne)', 'Hé, c\'est ma voiture… enfin, celle de mon humain 🚗', 'Vroum… enfin, zzzzt ⚡ (elle est électrique)'][Math.floor(Math.random() * 3)]);
 });

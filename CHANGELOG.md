@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.0.0 — 2026-12-02
+
+### Nouveau nom : Wattson, avec sa mascotte
+- L'app s'appelle désormais **Wattson** (fichier `Wattson.exe`) : un chat gris expert en véhicules électriques.
+- Wattson se tient debout, respire, cligne des yeux, agite la queue ; **ses yeux suivent la souris** ; une **bulle** montre ce qu'il dit (charge, objectif atteint, batterie basse, commandes, conseils).
+- Humeurs et poses : normal, content, en charge (queue branchée), inquiet, endormi, amoureux, cool, surpris ; écharpe quand le chauffage tourne, lunettes de soleil quand la clim souffle.
+- **Atelier de Wattson** (onglet *Wattson*) : prénom, pelage, motif, yeux, lunettes, chapeau, collier, façon de parler (jovial, expert, sobre), promenade dans les autres onglets, tenue au hasard. Enregistré avec les données.
+- Quelques petits secrets à découvrir.
+- Nouveau logo, favicon, icône de l'exe et icône de la zone de notification (avec des oreilles).
+
+### Corrigé
+- Animation du chauffage et de la clim refaite : lueur dans l'habitacle, ondes de chaleur fines ou flocons discrets (à la place de vapeurs floues). Un badge de température démesuré a aussi été corrigé.
+
+### Migration
+- Les données du dossier `%APPDATA%\EnyaqMonitor` sont copiées vers `%APPDATA%\Wattson` au premier lancement (l'ancien dossier reste en place). Le mot de passe enregistré et l'entrée « Démarrer avec Windows » sont conservés.
+
 ## 1.2.0 — 2026-12-02
 
 ### Refonte visuelle « cockpit nocturne »

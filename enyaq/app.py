@@ -14,7 +14,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import brands, config
+from . import brands, config, wattson
 from .actions import SPECS, ActionError, Throttle, validate
 from .hub import Hub
 from .sources import make_source
@@ -236,6 +236,19 @@ def create_app(settings: config.Settings | None = None, store: Store | None = No
         rt.start()
         hub.add_event("system", f"Compte {config.mask_email(email)} enregistré")
         return {"ok": True}
+
+    @app.get("/api/wattson")
+    def wattson_get() -> dict:
+        return wattson.load(store.get_meta(wattson.META_KEY))
+
+    @app.post("/api/wattson")
+    async def wattson_set(request: Request) -> dict:
+        try:
+            look = wattson.clean(await request.json())
+        except (ValueError, AttributeError) as e:
+            raise HTTPException(400, str(e) if isinstance(e, ValueError) and str(e) else "réglages invalides") from None
+        store.set_meta(wattson.META_KEY, json.dumps(look))
+        return look
 
     @app.post("/api/notify")
     async def notify_settings(request: Request) -> dict:

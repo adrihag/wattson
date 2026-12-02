@@ -1,6 +1,7 @@
 """Settings: .env / environment, with the MySkoda password kept in the Windows Credential Manager."""
 
 import os
+import shutil
 import sys
 from contextlib import suppress
 from dataclasses import dataclass
@@ -12,9 +13,21 @@ FROZEN = getattr(sys, "frozen", False)   # running as the packaged .exe
 # ROOT holds the bundled read-only files (static/); HOME holds what belongs to the user (.env, data/).
 ROOT = Path(getattr(sys, "_MEIPASS", "")) if FROZEN else Path(__file__).resolve().parent.parent
 HOME = (Path(os.environ["ENYAQ_HOME"]) if os.environ.get("ENYAQ_HOME")      # tests / side-by-side instances
-        else Path(os.environ.get("APPDATA", Path.home())) / "EnyaqMonitor" if FROZEN else ROOT)
+        else Path(os.environ.get("APPDATA", Path.home())) / "Wattson" if FROZEN else ROOT)
 DATA_DIR = HOME / "data"
-KEYRING_SERVICE = "enyaq-monitor"
+KEYRING_SERVICE = "enyaq-monitor"   # unchanged on purpose: renaming it would forget every saved password
+
+
+def migrate_home() -> bool:
+    """The packaged app used to live in %APPDATA%\\EnyaqMonitor: copy it to the new folder once (the old one stays)."""
+    old = HOME.parent / "EnyaqMonitor"
+    if not FROZEN or os.environ.get("ENYAQ_HOME") or HOME.exists() or not old.exists():
+        return False
+    try:
+        shutil.copytree(old, HOME)
+        return True
+    except OSError:
+        return False
 
 
 def _read_env_file() -> dict[str, str]:

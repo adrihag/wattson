@@ -6,7 +6,8 @@ from pathlib import Path
 from . import config
 
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
-NAME = "EnyaqMonitor"
+NAME = "Wattson"
+OLD_NAME = "EnyaqMonitor"   # entry written by the app before it was renamed
 
 
 def command() -> str:
@@ -37,6 +38,20 @@ def is_enabled() -> bool:
     except FileNotFoundError:
         return False
     return (sys.executable if config.FROZEN else str(config.ROOT / "run.py")) in value   # an entry left by another copy of the app doesn't count
+
+
+def migrate() -> None:
+    """Version < 2 registered itself as EnyaqMonitor: replace that entry by ours (only if it was there)."""
+    reg = _winreg()
+    if reg is None:
+        return
+    try:
+        with reg.OpenKey(reg.HKEY_CURRENT_USER, RUN_KEY, 0, reg.KEY_SET_VALUE | reg.KEY_QUERY_VALUE) as k:
+            reg.QueryValueEx(k, OLD_NAME)
+            reg.DeleteValue(k, OLD_NAME)
+    except (FileNotFoundError, OSError):
+        return
+    enable()
 
 
 def enable() -> None:

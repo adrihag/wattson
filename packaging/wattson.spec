@@ -10,5 +10,5 @@ data = [("../static", "static")] + collect_data_files("carconnectivity") + colle
 a = Analysis(["../run.py"], pathex=[".."], datas=data, hiddenimports=hidden,
              excludes=["tkinter", "pytest"])
 pyz = PYZ(a.pure)
-exe = EXE(pyz, a.scripts, a.binaries, a.datas, [], name="EnyaqMonitor", icon="icon.ico",
+exe = EXE(pyz, a.scripts, a.binaries, a.datas, [], name="Wattson", icon="icon.ico",
           console=False, upx=False)

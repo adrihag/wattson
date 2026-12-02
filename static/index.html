@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#070c11">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%2317c27b%27/%3E%3Cpath d=%27M18 5 9 18h6l-1 9 9-13h-6z%27 fill=%27%2304150d%27/%3E%3C/svg%3E">
+<link rel="icon" href="/static/favicon.png">
+
 <meta name="enyaq-token" content="__TOKEN__">
-<title>Enyaq Monitor</title>
+<title>Wattson</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="/static/style.css">
 </head>
@@ -42,7 +43,7 @@
 </svg>
 
 <header class="top">
-  <div class="logo"><i>⚡</i> Enyaq <span>monitor</span></div>
+  <div class="logo"><i data-wt="head" aria-hidden="true"></i> Wattson</div>
   <div class="live"><span class="dot" id="dot"></span><span id="conn">…</span></div>
   <span class="pill" id="model">—</span>
   <span class="pill" id="stateTag">—</span>
@@ -60,6 +61,7 @@
   <button data-tab="history"><span>📈</span>Historique</button>
   <button data-tab="all"><span>🧩</span><span class="appName">MySkoda</span> en détail</button>
   <button data-tab="log"><span>📜</span>Journal</button>
+  <button data-tab="wattson"><span>🐾</span>Wattson</button>
 </nav>
 
 <!-- ============ CHARGE ============ -->
@@ -68,22 +70,35 @@
     <div>
       <div class="hello" id="hello">Bonjour 👋</div>
       <div class="soc-big" aria-label="Niveau de batterie"><b id="heroSoc">—</b><span>%</span></div>
-      <h1 id="mood">Je prends des nouvelles de ta voiture…</h1>
+      <h1 id="mood" class="sr-only">Je prends des nouvelles de ta voiture…</h1>
       <div class="chips" id="heroChips"></div>
     </div>
+    <div class="hero-right">
     <div class="hero-car">
-      <img id="carImg" alt="Ton Enyaq" hidden referrerpolicy="no-referrer">
-      <svg id="carSvg" viewBox="0 0 480 190" role="img" aria-label="Illustration de ton Enyaq">
+      <img id="carImg" alt="Ta voiture" hidden referrerpolicy="no-referrer">
+      <svg id="carSvg" viewBox="0 0 480 190" role="img" aria-label="Illustration de ta voiture">
         <use href="#carBase"/>
         <g clip-path="url(#carClip)" opacity=".8" style="mix-blend-mode:screen"><rect id="carFill" x="28" y="50" width="0" height="116" fill="url(#gFill)"/></g>
         <path class="bolt" d="M243,96 l-17,26 h13 l-7,22 l24,-32 h-14 l7,-16 z" fill="#fff" stroke="var(--state)" stroke-width="2" stroke-linejoin="round"/>
         <g transform="translate(110,152)"><g class="wheel"><use href="#wheelG"/></g></g>
         <g transform="translate(372,152)"><g class="wheel"><use href="#wheelG"/></g></g>
       </svg>
-      <div class="steam" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="climate-fx" aria-hidden="true">
+        <div class="cabin-glow"></div>
+        <svg class="waves" viewBox="0 0 120 100" preserveAspectRatio="none"><path d="M20,100 C32,82 8,68 20,50 C32,32 8,18 20,0"/><path d="M60,100 C72,82 48,68 60,50 C72,32 48,18 60,0"/><path d="M100,100 C112,82 88,68 100,50 C112,32 88,18 100,0"/></svg>
+        <div class="flakes"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+      </div>
       <div class="climate-badge" id="climBadge" hidden></div>
       <div class="hero-bar"><i id="heroFill"></i><u id="heroTarget" hidden></u></div>
       <div class="sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div id="wtSlot">
+      <div id="wt" class="in-hero">
+        <div class="wt-bubble" id="wtBubble" role="status" aria-live="polite"><span id="wtSay"></span></div>
+        <div class="wt-stage" data-wt="full"></div>
+        <div class="wt-label"><b class="wt-name">Wattson</b></div>
+      </div>
+    </div>
     </div>
   </section>
 
@@ -271,11 +286,22 @@
   <section class="p c6"><h2><em>🕹️</em>Commandes envoyées</h2><div id="audit" class="log"></div></section>
 </main>
 
+<main id="tab-wattson" class="tab">
+  <section class="p c12">
+    <h2><em>🐾</em>L'atelier de Wattson</h2>
+    <div class="wt-atelier">
+      <div class="wt-preview" id="wtAtelierSlot"></div>
+      <div id="wtAtelier"></div>
+    </div>
+  </section>
+</main>
+<div id="wtDock" hidden></div>
+
 <div id="login" hidden>
   <form id="loginForm" class="p" autocomplete="on">
-    <svg viewBox="0 0 480 190" aria-hidden="true"><use href="#carBase"/>
-      <g transform="translate(110,152)"><use href="#wheelG"/></g><g transform="translate(372,152)"><use href="#wheelG"/></g></svg>
-    <h3>Salut ! On se connecte ? 👋</h3>
+    <div class="login-wt" data-wt="full" style="width:150px;margin:0 auto 4px"></div>
+    <h3>Miaou ! Moi c'est Wattson 👋</h3>
+    <p class="dim small" style="text-align:center;margin:0 0 6px">Ton chat expert en véhicules électriques. On se connecte ?</p>
     <label>Marque<select id="lBrand" class="sel" style="width:100%;margin-top:5px"></select></label>
     <p id="lExp" class="small" style="margin:0 0 6px;color:var(--warn,#b36b00)" hidden>🧪 Marque encore peu testée en conditions réelles : certaines données ou commandes peuvent manquer. Les mises à jour se font toutes les 3 à 5 minutes.</p>
     <p class="dim small" style="text-align:center;margin:0 0 6px">Utilise le compte de l'app <b class="appName">MySkoda</b> de ton téléphone. Le mot de passe est vérifié auprès du constructeur puis rangé dans le Gestionnaire d'identifiants Windows — jamais en clair, jamais dans les logs.</p>
@@ -299,6 +325,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="/static/icons.js"></script>
 <script src="/static/labels.js"></script>
+<script src="/static/wattson.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>
