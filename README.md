@@ -181,6 +181,6 @@ Architecture : `enyaq/sources.py` (MySkoda + MQTT, démo), `vag.py` (VW/Cupra/Se
 
 Vérifier le packaging sans compte : `Wattson.exe --selftest fichier.txt` écrit `ok` si les connecteurs de toutes les marques sont embarqués.
 
-**Version vitrine** (démo statique avec des données simulées, sans serveur) : `python tools/build_showcase.py` produit `dist-showcase/wattson/` (la vraie interface, avec une fausse API qui tourne dans le navigateur). `tools/deploy_showcase.ps1` l'envoie en FTP : il demande le mot de passe (jamais enregistré), regarde l'état du serveur, sauvegarde l'existant, envoie fichier par fichier et relit chaque fichier pour le vérifier.
+**Version vitrine** (démo statique avec des données simulées, sans serveur) : `python tools/build_showcase.py` produit `dist-showcase/wattson/` (la vraie interface, avec une fausse API qui tourne dans le navigateur). `tools/deploy_showcase.ps1` l'envoie en FTP (serveur et identifiant dans `tools/deploy.local.json`, non versionné, ou variables `WATTSON_FTP_HOST` / `WATTSON_FTP_USER`) : il demande le mot de passe (jamais enregistré), regarde l'état du serveur, sauvegarde l'existant, envoie fichier par fichier et relit chaque fichier pour le vérifier.
 
 Publier une version : mettre à jour `__version__` (`enyaq/__init__.py`) et le [CHANGELOG](CHANGELOG.md), lancer `.\build.ps1`, créer le tag `vX.Y.Z` puis la release avec l'exe et son `.sha256`.

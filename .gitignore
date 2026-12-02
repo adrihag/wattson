@@ -8,3 +8,4 @@ dist/
 *.log
 dist-showcase/
 tools/backup-wattson-*/
+tools/deploy.local.json
