@@ -6,6 +6,16 @@ Un seul fichier à lancer : **`EnyaqMonitor.exe`**. Pas d'installation, pas de P
 
 > Projet non officiel, sans lien avec Škoda Auto. Il utilise la même API que l'appli MySkoda ; utilise-le à tes risques.
 
+## Aperçu
+
+*Captures en mode démo (données simulées).*
+
+| | |
+|---|---|
+| ![Charge](docs/screenshots/charge-light.png) | ![Charge, thème sombre](docs/screenshots/charge-dark.png) |
+| ![Climat](docs/screenshots/climat-light.png) | ![Localisation](docs/screenshots/localisation-light.png) |
+| ![Véhicule](docs/screenshots/vehicule-light.png) | ![Historique](docs/screenshots/historique-light.png) |
+
 ## Installation (3 étapes)
 
 1. Télécharge `EnyaqMonitor.exe` depuis la page [Releases](../../releases) et place-le où tu veux (Bureau, Documents…).
