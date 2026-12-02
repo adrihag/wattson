@@ -1,0 +1,7 @@
+myskoda>=2.17,<3
+fastapi>=0.110
+uvicorn[standard]>=0.29
+aiohttp>=3.9
+keyring>=25
+pystray>=0.19
+pillow>=10
