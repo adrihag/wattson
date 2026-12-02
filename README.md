@@ -31,6 +31,7 @@ Les marques bêta passent par la bibliothèque communautaire [CarConnectivity](h
 
 **Pas encore prises en charge**
 - **Volvo** : l'API officielle existe, mais elle oblige chaque utilisateur à créer sa propre application sur le portail développeur Volvo (identifiant client, secret et clé d'API). C'est trop de friction pour une app « double-clic », donc écartée pour l'instant.
+- **BMW / MINI** : la bibliothèque communautaire utilisée jusqu'ici est bloquée par BMW depuis fin septembre 2025. Le remplaçant officiel, BMW CarData, semble en lecture seule (pas de préchauffage) et demande une inscription personnelle. À réévaluer si l'accès s'ouvre.
 - **Mercedes** : aucune bibliothèque fiable trouvée, et l'accès à l'API officielle pour un particulier n'est pas confirmé. En attente d'une voie fiable et testable.
 
 Ce qui change selon la marque :
