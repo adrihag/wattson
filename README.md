@@ -29,6 +29,10 @@ L'interface change de couleur selon l'état de la voiture : vert au repos, ambre
 
 Les marques bêta passent par la bibliothèque communautaire [CarConnectivity](https://github.com/tillsteinbach/CarConnectivity). Le code est couvert par des tests sur une voiture simulée, mais pas par un compte réel : **si ça ne marche pas chez toi, ouvre un ticket avec `enyaq.log`** (jamais ton mot de passe).
 
+**Pas encore prises en charge**
+- **Volvo** : l'API officielle existe, mais elle oblige chaque utilisateur à créer sa propre application sur le portail développeur Volvo (identifiant client, secret et clé d'API). C'est trop de friction pour une app « double-clic », donc écartée pour l'instant.
+- **Mercedes** : aucune bibliothèque fiable trouvée, et l'accès à l'API officielle pour un particulier n'est pas confirmé. En attente d'une voie fiable et testable.
+
 Ce qui change selon la marque :
 - **Les boutons dépendent de la voiture.** Le tableau de bord n'affiche que les commandes réellement proposées par le constructeur pour ton véhicule (par exemple, pas de « courant AC réduit » ni de sièges chauffants séparés chez VW).
 - **Fréquence de mise à jour : 3 à 5 minutes** pour VW/Cupra/Seat/Audi (contre 20 secondes en charge pour Škoda). Les serveurs du groupe limitent fortement les requêtes ; aller plus vite risquerait de faire bloquer ton compte.
