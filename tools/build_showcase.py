@@ -39,9 +39,9 @@ def demo_snapshots() -> dict:
 
 
 def main() -> None:
-    if OUT.parent.exists():
-        shutil.rmtree(OUT.parent)
-    OUT.mkdir(parents=True)
+    if OUT.exists():
+        shutil.rmtree(OUT)      # only our folder: a local server rooted in dist-showcase must not block a rebuild
+    OUT.mkdir(parents=True, exist_ok=True)
     v = f"?v={__version__}"
 
     for f in FILES:

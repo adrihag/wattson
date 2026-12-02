@@ -22,11 +22,13 @@
     remaining_min: remaining, rate_kmh: p * 5.5, target: car.limit, session, session_active: charging, energy_kwh: energy});
   const addEvent = (kind, text) => { const ev = {ts: NOW(), kind, text}; events.unshift(ev); events.length = Math.min(events.length, 120); push({event: ev}); return ev; };
 
-  // a few minutes of history so the charts are not empty on arrival
+  // a few minutes of history, ending exactly now, so the charts are not empty (and not flat) on arrival
   (() => {
-    let s = car.soc - 9, e = 0, t = NOW() - 9 * 60 * 3;
-    for (let i = 0; i < 9 * 12; i++) { const p = power(s) + rnd(-1.5, 1.5); e += p * 15 / 3600; s += p * 15 / 3600 / CAP * 100; t += 15; if (s > car.soc) break; hist.push(mkSample(t, s, p, true, 3, e, 20)); }
-    car.energy = e; car.active = true; car.soc = Math.max(car.soc, s);
+    let s = car.soc - 9, e = 0; const rows = [];
+    while (s < car.soc) { const p = power(s) + rnd(-1.5, 1.5); e += p * 15 / 3600; s += p * 15 / 3600 / CAP * 100; rows.push([s, p, e]); }
+    const n = rows.length;
+    rows.forEach(([rs, rp, re], i) => hist.push(mkSample(NOW() - (n - 1 - i) * 15, rs, rp, true, 3, re, 20)));
+    car.energy = e; car.soc = Math.max(car.soc, s);
   })();
 
   /* ---------- instantanés (mêmes formes que la vraie API) ---------- */

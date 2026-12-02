@@ -82,8 +82,11 @@ function drawRing(soc, target) {
   }
 }
 function chart(canvas, series, o = {}) {
-  const dpr = devicePixelRatio || 1, W = canvas.clientWidth, H = +canvas.getAttribute('height');
+  // the logical height is read once: assigning canvas.height below rewrites the attribute, which used to compound on every redraw
+  // on any screen scaled above 100 % (the chart then grew without end)
+  const dpr = devicePixelRatio || 1, W = canvas.clientWidth, H = +(canvas.dataset.h ||= canvas.getAttribute('height'));
   if (!W) return;
+  canvas.style.height = H + 'px';
   canvas.width = W * dpr; canvas.height = H * dpr;
   const g = canvas.getContext('2d'); g.scale(dpr, dpr); g.font = '600 11px ui-rounded,"Segoe UI Variable Display",system-ui,sans-serif';
   const L = 38, R = o.right ? 38 : 8, T = 8, B = 20, w = W - L - R, h = H - T - B;

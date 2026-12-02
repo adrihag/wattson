@@ -131,3 +131,14 @@ def test_tray_icon_has_cat_ears():
     assert img.size == (64, 64)
     assert img.getpixel((14, 12))[3] > 0 and img.getpixel((50, 12))[3] > 0   # both ears are drawn
     assert img.getpixel((2, 2))[3] == 0                                      # but the corners stay transparent
+
+
+def test_charts_do_not_compound_their_height_on_scaled_screens():
+    """Regression: chart() re-read a height attribute that it overwrote with height * devicePixelRatio, so on any screen
+    scaled above 100 % the charts grew on every redraw (the page scrolled forever)."""
+    from pathlib import Path
+
+    js = (Path(__file__).resolve().parent.parent / "static" / "app.js").read_text(encoding="utf-8")
+    body = js[js.index("function chart("):js.index("const L = 38")]
+    assert "dataset.h" in body and "style.height" in body
+    assert body.count("getAttribute('height')") == 1      # read once, never again after the attribute is rewritten
